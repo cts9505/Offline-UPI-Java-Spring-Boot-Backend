@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: upimesh-backend
+    runtime: docker
+    plan: 0.5c-512mb
+    autoDeployTrigger: commit
+    healthCheckPath: /api/health
+    envVars:
+      - key: UPIMESH_ADMIN_TOKEN
+        generateValue: true
+      - key: UPIMESH_DATA_DIR
+        value: /var/data
+      - key: UPIMESH_REVIEW
+        value: "true"
+    disk:
+      name: upimesh-data
+      mountPath: /var/data
+      sizeGB: 1

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPI Offline Mesh - Server Console</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div><h1>UPI Offline Mesh</h1><p id="state">Not connected</p></div>
+    <button type="button" id="present" class="secondary">Presentation mode</button>
+    <fieldset id="mode" class="hidden"><legend>Incoming payments</legend>
+      <label><input type="radio" name="mode" value="true"> Review each request</label>
+      <label><input type="radio" name="mode" value="false"> Auto-settle</label></fieldset>
+  </div>
+  <p id="offline" class="banner hidden" role="alert">Need internet connection. Actions are unavailable until the server can be reached.</p>
+</header>
+<main>
+  <form id="login">
+    <input id="token" type="password" placeholder="Admin token" aria-label="Admin token" autocomplete="off" required>
+    <button>Connect</button>
+  </form>
+
+  <div id="app" class="hidden">
+    <div id="stats" class="cards"></div>
+    <div id="balances" class="cards"></div>
+    <nav>
+      <button type="button" data-tab="queue" class="on">Review queue <span id="count"></span></button>
+      <button type="button" data-tab="transactions">Transactions</button>
+      <button type="button" data-tab="packets">Packets</button>
+      <button type="button" data-tab="logs">Live logs</button>
+      <button type="button" data-tab="devices">Users</button>
+      <button type="button" data-tab="lab">Security lab</button>
+    </nav>
+
+    <section id="queue">
+      <div id="detail" class="hidden"></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Received</th><th>From</th><th>To</th><th>Amount</th><th>Bridge</th><th>Hops</th><th>Reply</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section id="transactions" class="hidden">
+      <div class="filters">
+        <input id="search" placeholder="Search account, packet or reason" aria-label="Search transactions">
+        <select id="outcome" aria-label="Outcome"><option value="">All outcomes</option><option>SETTLED</option><option>REJECTED</option></select>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Time</th><th>From</th><th>To</th><th>Amount</th><th>Result</th><th>Bridge</th><th>Hops</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section id="packets" class="hidden">
+      <p>Every upload since the last restart, including rejected ones.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Last upload</th><th>Packet</th><th>Bridge</th><th>Hops</th><th>Uploads</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section id="logs" class="hidden">
+      <div class="filters">
+        <input id="logSearch" placeholder="Search logs" aria-label="Search logs">
+        <select id="level" aria-label="Level"><option value="">All levels</option><option>INFO</option><option>WARN</option></select>
+        <select id="category" aria-label="Category"><option value="">All categories</option><option>BRIDGE</option><option>PAYMENT</option><option>OPERATOR</option><option>DEVICE</option><option>BALANCE</option></select>
+        <button type="button" id="pause" class="secondary">Pause</button>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Time</th><th>Level</th><th>Category</th><th>Message</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section id="lab" class="hidden">
+      <p>Simulated attacks run through the server's real rules on a temporary copy. Live balances are not affected.</p>
+      <div class="filters"><button type="button" id="runLab">Run security tests</button></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Scenario</th><th>Expected</th><th>Server result</th><th>Verdict</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section id="devices" class="hidden">
+      <p>Phones register and deregister from the app while online. Here you can read enrolment codes, unlock an account or unlink a lost phone. All bank details are fictitious.</p>
+      <form id="addUser" class="filters">
+        <input name="name" placeholder="Full name" aria-label="Full name" required>
+        <input name="vpa" placeholder="name@bank" aria-label="VPA" pattern="[A-Za-z0-9._\-]{2,30}@[A-Za-z0-9.\-]{2,30}" required>
+        <input name="bank" placeholder="Demo bank name" aria-label="Bank name" required>
+        <input name="balance" type="number" min="0" max="9999999" step="0.01" placeholder="Opening balance" aria-label="Opening balance" required>
+        <button>Add user</button>
+      </form>
+      <div class="scroll"><table>
+        <thead><tr><th>Name</th><th>VPA</th><th>Bank</th><th>Account number</th><th>IFSC</th><th>Balance</th><th>State</th><th>Enrolment code</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <h2>Server key fingerprints (SHA-256)</h2>
+      <p>Encryption: <code id="encKey"></code></p>
+      <p>Receipts: <code id="recKey"></code></p>
+    </section>
+  </div>
+</main>
+<dialog id="inspector">
+  <h2>Packet details</h2>
+  <div id="info"></div>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>
